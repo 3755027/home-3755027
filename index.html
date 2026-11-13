@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家的味道 數位點餐選單 - 客製化版</title>
+    <!-- 載入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 載入 Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 設定字體為 Inter，確保中文字體顯示良好 */
+        @import url('https://fonts.fonts.gstatic.com/s/inter/v13/UuauNsNDU6fQRlVv-6M_dJg.woff2');
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: #f7f7f7;
+        }
+        .menu-card {
+            background-color: #ffffff;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 1rem;
+        }
+        .menu-title {
+            background-color: #4a5568; /* 深灰色背景 */
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem 0.75rem 0 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            border-bottom: 4px solid #f6ad55; /* 橘色強調線 */
+        }
+        .category-header {
+            background-color: #edf2f7; /* 淺灰色背景 */
+            color: #2d3748;
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            border-left: 5px solid #f6ad55;
+            margin-top: 1rem;
+        }
+        .fixed-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background-color: #2d3748; /* 深藍灰色 */
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.1), 0 -2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 0.75rem 1rem;
+        }
+        .total-display {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+        .store-name-container {
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            margin-bottom: 0.25rem; 
+        }
+        .huge-title {
+            font-size: 2.5rem; 
+            line-height: 1.1;
+        }
+        @media (min-width: 640px) {
+            .huge-title {
+                font-size: 4rem; 
+            }
+        }
+        #temp-message {
+            transition: opacity 0.5s ease-in-out, transform 0.3s ease-in-out;
+        }
+        input[type="checkbox"]:checked {
+            border-color: #f97316; /* orange-500 */
+            background-color: #f97316; /* orange-500 */
+        }
+        .cart-icon-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #f56565; /* Red */
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        /* 錯誤提示樣式 */
+        .error-border {
+            border-color: #ef4444 !important; /* red-500 */
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body class="pb-32">
+    <div class="container mx-auto p-4 max-w-lg">
+        <!-- 頂部資訊與行動按鈕 -->
+        <header class="text-center mb-6">
+            <div class="store-name-container">
+                <!-- 店家 Logo 圖片框 -->
+                <img src="images/001.jpg"  
+                     alt="家的味道 Logo" 
+                      onerror="this.onerror=null; this.src='https://placehold.co/80x80/f6ad55/000000?text=家的味道';" 
+                     class="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg mr-4">
+                <h1 class="huge-title font-extrabold text-[#4a5568]">家的味道</h1>
+            </div>
+            <p class="text-sm text-gray-500">地址: 高雄市仁武區鳳仁路21之31號</p>
+            <p class="text-sm text-gray-500 mb-4">TEL: 07-3755027 / 0910278677</p>
+
+            <div class="flex flex-col space-y-3">
+                <!-- LINE 訂購按鈕 (直接連結到聊天室) -->
+                <a href="https://line.me/ti/p/~3755027"
+                   class="flex items-center justify-center bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-4 rounded-xl transition duration-150 shadow-md">
+                    <i data-lucide="message-square" class="w-5 h-5 mr-2"></i>
+                    LINE 訂購 (ID: 3755027)
+                </a>
+            </div>
+        </header>
+
+        <!-- 訂購人資訊與模式選擇 -->
+        <section id="order-info-section" class="mb-6 p-4 bg-white rounded-xl shadow-lg border border-gray-200">
+            <h2 class="text-xl font-bold text-[#4a5568] mb-4">訂購資訊</h2>
+
+            <!-- 模式選擇 (內用/外帶/外送) -->
+            <div class="mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-2">請選擇用餐模式 <span class="text-red-500">*</span></label>
+                <div id="mode-selection" class="flex space-x-2 p-0.5 rounded-xl border-2 border-transparent transition duration-150">
+                    <button id="mode-dine-in" onclick="setOrderMode('內用')" class="flex-1 py-3 px-2 rounded-lg border-2 border-transparent text-gray-700 font-semibold text-sm transition duration-150 hover:bg-gray-50">
+                        <i data-lucide="utensils" class="w-4 h-4 inline mr-1"></i> 內用
+                    </button>
+                    <button id="mode-take-out" onclick="setOrderMode('外帶')" class="flex-1 py-3 px-2 rounded-lg border-2 border-transparent text-gray-700 font-semibold text-sm transition duration-150 hover:bg-gray-50">
+                        <i data-lucide="package" class="w-4 h-4 inline mr-1"></i> 外帶
+                    </button>
+                    <button id="mode-delivery" onclick="setOrderMode('外送')" class="flex-1 py-3 px-2 rounded-lg border-2 border-transparent text-gray-700 font-semibold text-sm transition duration-150 hover:bg-gray-50">
+                        <i data-lucide="bike" class="w-4 h-4 inline mr-1"></i> 外送
+                    </button>
+                </div>
+            </div>
+
+            <!-- 取餐時間輸入 (預設隱藏，選擇外帶時顯示) -->
+            <div id="pickupTimeGroup" class="mb-4 hidden">
+                <label for="pickupTime" class="block text-sm font-medium text-gray-700 mb-1">取餐時間 <span class="text-red-500">*</span></label>
+                <!-- 更新 Placeholder 讓顧客知道可以輸入詳細資訊 -->
+                <input type="text" id="pickupTime" placeholder="請輸入詳細的取餐時間 (例如:今天11:50前，或下午1:00左右)" oninput="updateCustomerInfo('time', this.value)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
+            </div>
+
+            <!-- 外送地址輸入 (預設隱藏，選擇外送時顯示) -->
+            <div id="deliveryAddressGroup" class="mb-4 hidden">
+                <label for="deliveryAddress" class="block text-sm font-medium text-gray-700 mb-1">外送地址 <span class="text-red-500">*</span></label>
+                <input type="text" id="deliveryAddress" placeholder="請輸入外送地址" oninput="updateCustomerInfo('address', this.value)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
+            </div>
+
+            <!-- 送達時間輸入 (預設隱藏，選擇外送時顯示) -->
+            <div id="deliveryTimeGroup" class="mb-4 hidden">
+                <label for="deliveryTime" class="block text-sm font-medium text-gray-700 mb-1">送達時間 <span class="text-red-500">*</span></label>
+                <!-- 更新 Placeholder 讓顧客知道可以輸入詳細資訊 -->
+                <input type="text" id="deliveryTime" placeholder="請輸入詳細的送達時間 (例如:盡快，或中午12:30前送到)" oninput="updateCustomerInfo('time', this.value)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
+            </div>
+
+            <!-- 姓名輸入 -->
+            <div class="mb-4">
+                <label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">訂購人姓名 <span class="text-red-500">*</span></label>
+                <input type="text" id="customerName" placeholder="請輸入姓名" oninput="updateCustomerInfo('name', this.value)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
+            </div>
+
+            <!-- 電話輸入 -->
+            <div>
+                <label for="customerPhone" class="block text-sm font-medium text-gray-700 mb-1">聯絡電話 <span class="text-red-500">*</span></label>
+                <input type="tel" id="customerPhone" placeholder="例如: 0912-345678 #123 (可輸入 -*#() 等符號)" oninput="updateCustomerInfo('phone', this.value)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
+            </div>
+            
+            <!-- 備註輸入欄 (已更新提示文字) -->
+            <div class="mt-4">
+                <label for="orderRemarks" class="block text-sm font-medium text-gray-700 mb-1">整體訂單備註</label>
+                <textarea id="orderRemarks" rows="3" placeholder="例如:不餐具" oninput="updateCustomerInfo('remarks', this.value)"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150"></textarea>
+            </div>
+        </section>
+
+        <!-- 選單卡片 -->
+        <div id="menu-container" class="menu-card">
+            <div class="menu-title flex justify-between items-center">
+                <span>數位點餐選單</span>
+            </div>
+
+            <!-- *** START: 新增的紅色粗體提示 (字體加大到 text-lg) *** -->
+            <div class="py-4 px-3 mx-4 mt-2 text-lg text-red-700 font-extrabold border-2 border-red-300 bg-red-100 rounded-xl shadow-md">
+                📌單項請使用「加入訂單」後彈出-確認加入📌<br>
+               ★★【因每一筆都是獨特的客製化項目,<br>
+                故同品項有多份,請按多次「加入訂單」】★★
+            </div>
+            <!-- *** END: 紅色粗體提示 *** -->
+
+            <!-- 菜單項目列表 -->
+            <div id="menu-items-list" class="p-4">
+                <!-- 菜單會由 JavaScript 載入 -->
+            </div>
+        </div>
+
+        <!-- 備註區 -->
+        <div class="mt-6 p-4 bg-yellow-100 text-yellow-800 border-l-4 border-yellow-500 rounded-lg">
+            <p class="text-sm font-semibold">注意事項：</p>
+            <ul class="list-disc list-inside text-sm mt-1 space-y-1">
+                <!-- 藍色粗體提示 -->
+                <li class="text-blue-700 font-extrabold">訂購資訊 請填寫完成才能查看明細。</li>
+                <!-- ************************ -->
+                <li>餐點現點現做請耐心等候。</li>
+                <li class="text-base font-extrabold text-red-700">結帳限現金當面點清。</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 固定底部的總金額計算欄 -->
+    <div class="fixed-bottom-bar">
+        <div class="flex justify-between items-center text-white max-w-lg mx-auto px-2">
+            <div class="total-display">
+                總計金額: <span id="total-amount">0</span> 元
+            </div>
+            <button onclick="showOrderDetails()"
+                    class="relative bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-150 shadow-xl flex items-center">
+                <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                <span id="cart-item-count" class="cart-icon-badge hidden">0</span>
+                <span class="ml-2">查看明細</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 彈出式明細視窗 (Modal 1) -->
+    <div id="order-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl">
+            <h3 class="text-2xl font-bold mb-4 border-b pb-2 text-gray-800">點餐明細</h3>
+            
+            <!-- 新增：提示如何修改 -->
+            <p class="text-sm text-red-500 font-semibold mb-3 flex items-center">
+                <i data-lucide="info" class="w-4 h-4 mr-1"></i>
+                如需修改，請點選品項右側的紅色 <i data-lucide="trash-2" class="w-4 h-4 mx-1"></i> 移除按鈕。
+            </p>
+
+            <div id="order-details-content" class="max-h-80 overflow-y-auto mb-4 space-y-2">
+                <!-- 明細內容 -->
+            </div>
+            <div class="total-display text-right mt-4 pt-2 border-t border-gray-200 text-[#4a5568]">
+                總金額: <span id="modal-total-amount">0</span> 元
+            </div>
+            <div class="mt-6 flex justify-end space-x-3">
+                <button onclick="closeOrderModal('order-modal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition duration-150">
+                    繼續點餐
+                </button>
+                <button onclick="sendOrderViaLine()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition duration-150 flex items-center">
+                    <i data-lucide="send" class="w-4 h-4 mr-1"></i>
+                    傳送店家確認
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 單品客製化視窗 (Modal 2) -->
+    <div id="customization-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl p-6 w-full max-w-md shadow-2xl">
+            <h3 id="custom-modal-title" class="text-2xl font-bold mb-4 border-b pb-2 text-gray-800">客製化: 品項名稱</h3>
+            <div id="custom-modal-price" class="text-lg font-semibold text-orange-600 mb-4"></div>
+
+            <!-- Quantity Input Group (for custom qty items like 水餃) -->
+            <div id="custom-modal-quantity-group" class="mb-6 hidden">
+                <label for="custom-item-quantity" class="block text-sm font-medium text-gray-700 mb-1">
+                    購買數量 (顆) <span class="text-red-500">*</span>
+                </label>
+                <input type="number" id="custom-item-quantity" value="10" min="1" 
+                       oninput="updateModalDynamicPrice()"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150 text-xl font-bold text-center">
+            </div>
+
+            <!-- 客製化選項 (Modifiers) -->
+            <div id="custom-modal-modifiers" class="flex flex-wrap gap-x-6 gap-y-3 pb-4 border-b border-gray-200">
+                <!-- 選項會由 JS 動態生成 -->
+            </div>
+
+            <!-- 備註輸入 -->
+            <div class="w-full pt-4">
+                <label for="custom-item-remark" class="block text-sm font-medium text-gray-700 mb-1">單品備註</label>
+                <input type="text" id="custom-item-remark" 
+                    placeholder="例如:湯少一點" 
+                    class="w-full p-2 text-sm border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150 shadow-inner">
+            </div>
+
+            <div class="mt-6 flex justify-between space-x-3">
+                 <button onclick="closeOrderModal('customization-modal')" class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg transition duration-150">
+                    取消
+                </button>
+                <button onclick="confirmAddItem()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-lg transition duration-150 flex items-center">
+                    <i data-lucide="check" class="w-4 h-4 mr-1"></i>
+                    確認加入訂單
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 確保 Lucide Icons 被正確渲染
+        lucide.createIcons();
+        
+        // ** 全域狀態：訂單資訊 **
+        let orderMode = null; 
+        let customerName = '';
+        let customerPhone = '';
+        let deliveryAddress = '';
+        let orderRemarks = ''; 
+        let deliveryPickupTime = ''; 
+        
+        let orderList = []; 
+        let currentItemTemplate = null; // 儲存當前正在客製化的菜單模板
+
+        // 新增的固定小菜選項
+        const side_dishes_modifiers = ['add_meatball', 'add_oily_tofu', 'add_blood_cake', 'add_dried_tofu', 'add_fried_egg'];
+
+        // ** 菜單數據結構 (作為模板使用) **
+        const menuData = [
+            { 
+                category: '麵類', 
+                categoryKey: 'noodle_category', 
+                items: [
+                    // 麵類項目加入 side_dishes_modifiers
+                    { name: '乾麵 (細麵)', group: '乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '乾麵 (寬麵)', group: '乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '乾麵 (鹽水意麵)', group: '乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '湯麵 (細麵)', group: '湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '湯麵 (寬麵)', group: '湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '湯麵 (鹽水意麵)', group: '湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '麻醬麵 (細麵)', group: '麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '麻醬麵 (寬麵)', group: '麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '麻醬麵 (鹽水意麵)', group: '麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                ]
+            },
+            { 
+                category: '飯類', 
+                categoryKey: 'rice_category', 
+                items: [
+                    // 飯類項目加入 side_dishes_modifiers
+                    { name: '白飯', price: 10, applicableModifiers: ['meat_rice_size_up', 'egg', 'spice', ...side_dishes_modifiers] }, 
+                     { name: '肉燥飯', price: 40, applicableModifiers: ['meat_rice_size_up', 'egg', 'spice', ...side_dishes_modifiers] }, 
+                    { name: '魚皮飯湯', price: 70, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'soup_size_up', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '魚肚飯湯', price: 75, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'soup_size_up', 'egg', 'spice', ...side_dishes_modifiers] }, 
+                    { name: '海鮮飯湯', price: 85, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'soup_size_up', 'egg', 'spice', ...side_dishes_modifiers] },
+                ]
+            },
+            { 
+                category: '羹類', 
+                categoryKey: 'stew_category', 
+                items: [
+                    // 羹類項目加入 side_dishes_modifiers
+                    { name: '肉羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '飯羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '油麵羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '意麵羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
+                ]
+            },
+            { 
+                category: '炒類', 
+                categoryKey: 'stirfry_category', 
+                items: [
+                    // 炒類項目加入 side_dishes_modifiers
+                    { name: '肉絲炒飯', price: 75, applicableModifiers: ['super_size_stirfry', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '肉絲炒麵', price: 75, applicableModifiers: ['super_size_stirfry', 'egg', 'spice', ...side_dishes_modifiers] },
+                ]
+            },
+            { 
+                category: '便當類 (四種配菜)', 
+                categoryKey: 'bento_category', 
+                items: [
+                    // 便當類項目加入 side_dishes_modifiers
+                    { name: '每日菜飯', price: 70, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '鯖魚飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '炸排骨飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '控肉便當', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '每日特餐', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '炸雞腿飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '香雞排飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                ]
+            },
+            { 
+                category: '湯類', 
+                categoryKey: 'soup_category', 
+                items: [
+                    // 湯類: 維持不變
+                    { name: '蛋花湯', price: 30, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '貢丸湯', price: 35, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '魚丸湯', price: 35, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '蛤蜊湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '魚皮湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '肝連湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '嘴邊肉湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '魚肚湯', price: 65, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                ]
+            },
+            { 
+                category: '小菜類', 
+                categoryKey: 'side_dish_category',
+                items: [
+                    // ** 水餃類品項: 保留 10 顆固定選項 及 自訂數量 **
+                    { name: '水餃 10 顆', group: '水餃', groupColor: 'bg-pink-100', price: 50, applicableModifiers: ['spice', 'egg'] },
+                    { name: '水餃 (自訂數量)', group: '水餃', groupColor: 'bg-pink-100', price: 5, applicableModifiers: ['spice', 'egg'], isCustomQty: true }, 
+                    // 其他小菜類維持不變
+                    { name: '滷蛋', price: 10, applicableModifiers: ['spice'] },
+                    { name: '貢丸', price: 10, applicableModifiers: ['spice'] },
+                    { name: '油豆腐', price: 10, applicableModifiers: ['spice'] },
+                    { name: '米血', price: 10, applicableModifiers: ['spice'] },
+                    { name: '豆干 2 塊', price: 15, applicableModifiers: ['spice'] },
+                    { name: '荷包蛋', price: 20, applicableModifiers: ['spice'] }, 
+                    { name: '蔥花蛋', price: 35, applicableModifiers: ['spice'] }, 
+                    { name: '燙青菜', price: 30, applicableModifiers: ['spice'] },
+                    { name: '肝連肉', price: 40, applicableModifiers: ['spice'] },
+                    { name: '嘴邊肉', price: 40, applicableModifiers: ['spice'] },
+                ]
+            },
+        ];
+
+        // 品項客製化選項列表 (費用定義)
+        const MODIFIER_OPTIONS = [
+            { key: 'spice', label: '加辣', price: 0 },
+            { key: 'egg', label: '加蛋', price: 10 }, 
+            { key: 'noodles', label: '加麵', price: 10 }, 
+            { key: 'no_veg', label: '不要菜', price: 0 },
+            { key: 'meat_rice_size_up', label: '加飯', price: 10 }, 
+            { key: 'no_scallions', label: '不蔥', price: 0 },
+            { key: 'no_ginger', label: '不薑', price: 0 },
+            { key: 'no_wine', label: '不米酒', price: 0 },
+            { key: 'super_size_stew', label: '加大', price: 10 }, 
+            { key: 'soup_size_up', label: '加大', price: 10 }, 
+            { key: 'super_size_stirfry', label: '加大', price: 10 }, 
+            { key: 'half_rice_bento', label: '半飯', price: 0 },
+            // 新增的小菜加點選項
+            { key: 'add_meatball', label: '貢丸', price: 10 },
+            { key: 'add_oily_tofu', label: '油豆腐', price: 10 },
+            { key: 'add_blood_cake', label: '米血', price: 10 },
+            { key: 'add_dried_tofu', label: '豆干 2 塊', price: 15 },
+            { key: 'add_fried_egg', label: '荷包蛋', price: 20 },
+        ];
+        const MODIFIER_MAP = new Map(MODIFIER_OPTIONS.map(mod => [mod.key, mod]));
+
+        // --- 核心函數：計算單筆訂單項目的價格 (已修改為通用計算) ---
+        function calculateItemPrice(item) {
+            // 基礎價格 (每單位)
+            let pricePerUnit = item._originalBasePrice || item.price; 
+
+            // 加上客製化選項的價格 (每單位)
+            if (item.modifiers) {
+                Object.keys(item.modifiers).forEach(key => {
+                    if (item.modifiers[key]) {
+                        const modifier = MODIFIER_MAP.get(key);
+                        if (modifier) {
+                            pricePerUnit += modifier.price;
+                        }
+                    }
+                });
+            }
+            
+            // 總價 = (單位價格) * 數量 (非自訂項目數量為 1)
+            const quantity = item.quantity || 1; 
+            
+            return pricePerUnit * quantity;
+        }
+
+        // --- 核心函數：計算總金額 ---
+        function calculateTotal() {
+            const total = orderList.reduce((sum, item) => sum + calculateItemPrice(item), 0);
+            document.getElementById('total-amount').textContent = total;
+            
+            // 計算總品項數 (而不是總顆數)
+            const itemCount = orderList.length; 
+            const badge = document.getElementById('cart-item-count');
+            if (itemCount > 0) {
+                badge.textContent = itemCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            
+            return total;
+        }
+
+        // --- 彈窗處理函數 ---
+        function openCustomizationModal(catIndex, itemIndex) {
+            const cat = menuData[catIndex];
+            const itemTemplate = cat.items[itemIndex];
+            
+            if (!itemTemplate) return;
+
+            // 1. 設置模板和初始狀態
+            // 複製模板，並初始化一個空的 modifiers 物件，並設定預設數量 1
+            currentItemTemplate = { 
+                ...itemTemplate, 
+                categoryKey: cat.categoryKey,
+                modifiers: {}, 
+                itemRemark: '',
+                quantity: 1 // 預設數量為 1 
+            }; 
+
+            // 2. 處理數量輸入 (NEW)
+            const qtyGroup = document.getElementById('custom-modal-quantity-group');
+            const qtyInput = document.getElementById('custom-item-quantity');
+            const priceDisplay = document.getElementById('custom-modal-price');
+
+            if (itemTemplate.isCustomQty) {
+                qtyGroup.classList.remove('hidden');
+                qtyInput.value = 10; // 預設水餃數量為 10
+                currentItemTemplate.quantity = 10;
+                priceDisplay.textContent = `水餃單價 NT$ ${itemTemplate.price} / 顆`;
+            } else {
+                qtyGroup.classList.add('hidden');
+                qtyInput.value = 1; 
+                currentItemTemplate.quantity = 1;
+                priceDisplay.textContent = `原價 NT$ ${itemTemplate.price}`;
+            }
+
+            // 3. 渲染標題
+            document.getElementById('custom-modal-title').textContent = `客製化: ${itemTemplate.name}`;
+            
+            // 4. 渲染客製化選項
+            const modifiersContainer = document.getElementById('custom-modal-modifiers');
+            
+            let applicableModifiers = MODIFIER_OPTIONS.filter(mod => itemTemplate.applicableModifiers.includes(mod.key));
+
+            // 排序邏輯：0 元選項優先
+            applicableModifiers.sort((a, b) => {
+                if (a.price === 0 && b.price !== 0) return -1;
+                if (a.price !== 0 && b.price === 0) return 1;
+                return a.price - b.price;
+            });
+            
+            modifiersContainer.innerHTML = applicableModifiers.map(mod => ` 
+                <div class="flex items-center text-sm">
+                    <input type="checkbox" id="temp-mod-${mod.key}" 
+                        onchange="handleTempModifierChange('${mod.key}', this.checked)"
+                        class="h-4 w-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500 cursor-pointer">
+                    <label for="temp-mod-${mod.key}" class="ml-1 text-gray-700 select-none">
+                        ${mod.label}
+                        ${mod.price > 0 ? `<span class="text-red-500 ml-1">(+${mod.price}元)</span>` : ''} 
+                    </label>
+                </div>
+            `).join('');
+
+            // 5. 設定備註欄
+            const remarkInput = document.getElementById('custom-item-remark');
+            
+            if (cat.categoryKey === 'bento_category') {
+                remarkInput.placeholder = "例如:不豬肉";
+            } else {
+                remarkInput.placeholder = "例如:湯少一點";
+            }
+            remarkInput.value = '';
+
+            // 6. 顯示彈窗並更新動態價格顯示
+            document.getElementById('customization-modal').classList.remove('hidden');
+            updateModalDynamicPrice(); // 初始計算總價
+            lucide.createIcons();
+        }
+        
+        // NEW: 動態更新客製化視窗的總價格預覽
+        function updateModalDynamicPrice() {
+            if (!currentItemTemplate) return;
+
+            const qtyInput = document.getElementById('custom-item-quantity');
+            // 如果是自訂數量，則從輸入框讀取數量，否則為 1
+            const currentQty = currentItemTemplate.isCustomQty ? (parseInt(qtyInput.value) || 0) : 1; 
+            currentItemTemplate.quantity = currentQty;
+
+            // 基礎價格 (水餃為單顆價，其他為總價)
+            let pricePerUnit = currentItemTemplate.price; 
+
+            let modifierCostPerUnit = 0;
+            Object.keys(currentItemTemplate.modifiers || {}).forEach(key => {
+                if (currentItemTemplate.modifiers[key]) {
+                    const modifier = MODIFIER_MAP.get(key);
+                    if (modifier) {
+                        modifierCostPerUnit += modifier.price;
+                    }
+                }
+            });
+
+            // 如果是自訂數量，總價 = (單價 + 客製化費用) * 數量
+            // 如果是固定數量 (如 10 顆水餃)，總價 = 總價 + (客製化費用 * 數量)
+            let totalItemPrice;
+
+            if (currentItemTemplate.isCustomQty) {
+                // 水餃 (自訂數量): pricePerUnit = 5
+                totalItemPrice = (pricePerUnit + modifierCostPerUnit) * currentQty;
+            } else {
+                // 10 顆水餃 (price = 50): totalItemPrice = 50 + (客製化費用 * 1)
+                totalItemPrice = pricePerUnit + modifierCostPerUnit;
+            }
+            
+
+            const totalDisplay = document.getElementById('custom-modal-price');
+            if (currentItemTemplate.isCustomQty) {
+                totalDisplay.innerHTML = `
+                    單價 NT$ ${pricePerUnit} / 顆<br>
+                    <span class="text-xl font-bold">總價預估: NT$ ${totalItemPrice}</span>
+                `;
+            } else {
+                 totalDisplay.textContent = `原價 NT$ ${pricePerUnit} / 總價預估: NT$ ${totalItemPrice}`;
+            }
+
+            // 清理錯誤提示
+            qtyInput.classList.remove('error-border');
+        }
+
+        function handleTempModifierChange(modifierKey, checked) {
+            if (currentItemTemplate) {
+                currentItemTemplate.modifiers[modifierKey] = checked;
+                updateModalDynamicPrice(); // 變更客製化選項後更新總價
+            }
+        }
+
+        function confirmAddItem() {
+            if (!currentItemTemplate) return;
+
+            // 1. 取得數量並驗證
+            let quantity = 1;
+            let itemDisplayName = currentItemTemplate.name;
+            const remark = document.getElementById('custom-item-remark').value.trim();
+            const qtyInput = document.getElementById('custom-item-quantity');
+
+            if (currentItemTemplate.isCustomQty) {
+                quantity = parseInt(qtyInput.value) || 0;
+                if (quantity <= 0) {
+                    showTemporaryMessage('❌ 請輸入有效的數量 (至少 1 顆)！');
+                    qtyInput.classList.add('error-border');
+                    return;
+                }
+                itemDisplayName = `水餃 ${quantity} 顆`;
+            }
+            qtyInput.classList.remove('error-border');
+            
+            // 2. 建立最終物件
+            const finalItem = {
+                // 將原始資訊存起來，供 calculateItemPrice 使用
+                ...currentItemTemplate,
+                // 覆寫顯示名稱和數量 (固定數量項目 quantity 仍為 1)
+                name: itemDisplayName, 
+                quantity: quantity, 
+                itemRemark: remark,
+                // 儲存原始單價，確保 calculateItemPrice 能夠正確運作
+                _originalBasePrice: currentItemTemplate.price, 
+            };
+
+            // 3. 將最終品項加入訂單列表
+            orderList.push(finalItem);
+            
+            // 4. 關閉視窗，更新總金額，並重新渲染菜單計數
+            closeOrderModal('customization-modal');
+            calculateTotal();
+            renderMenu(); 
+            showTemporaryMessage('✅ 品項已加入訂單！', true);
+        }
+
+        function closeOrderModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // *** NEW FUNCTION: 移除訂單項目 ***
+        function removeItem(index) {
+            if (index >= 0 && index < orderList.length) {
+                orderList.splice(index, 1); 
+                calculateTotal();
+                renderMenu(); 
+                showOrderDetails(true); 
+                showTemporaryMessage('🗑️ 品項已移除！', true);
+            }
+        }
+        // **********************************
+
+        // --- 其他輔助函數 (與舊版類似) ---
+
+        function updateCustomerInfo(field, value) {
+            if (field === 'name') { customerName = value.trim(); } 
+            else if (field === 'phone') { customerPhone = value.replace(/[^0-9\(\)\-\s\*#]/g, ''); document.getElementById('customerPhone').value = customerPhone; } 
+            else if (field === 'address') { deliveryAddress = value.trim(); } 
+            else if (field === 'remarks') { orderRemarks = value.trim(); }
+            else if (field === 'time') { deliveryPickupTime = value.trim(); } 
+            
+            validateInput(field);
+        }
+
+        function setOrderMode(mode) {
+            const addressGroup = document.getElementById('deliveryAddressGroup'); 
+            const deliveryTimeGroup = document.getElementById('deliveryTimeGroup'); 
+            const pickupTimeGroup = document.getElementById('pickupTimeGroup');     
+
+            document.getElementById('deliveryAddress').value = ''; 
+            document.getElementById('deliveryTime').value = '';
+            document.getElementById('pickupTime').value = '';
+            deliveryAddress = '';
+            deliveryPickupTime = '';
+
+            addressGroup.classList.add('hidden');
+            deliveryTimeGroup.classList.add('hidden'); 
+            pickupTimeGroup.classList.add('hidden'); 
+
+            orderMode = mode;
+            const dineInBtn = document.getElementById('mode-dine-in');
+            const takeOutBtn = document.getElementById('mode-take-out');
+            const deliveryBtn = document.getElementById('mode-delivery'); 
+            const modeSelectionContainer = document.getElementById('mode-selection');
+
+            const baseClass = 'flex-1 py-3 px-2 rounded-lg border-2 font-semibold text-sm transition duration-150 shadow-sm';
+            const defaultClass = baseClass + ' bg-white border-transparent text-gray-700 hover:bg-gray-100';
+            const selectedClass = baseClass + ' bg-orange-50 border-orange-500 text-orange-600 shadow-md ring-2 ring-orange-200';
+
+            dineInBtn.className = defaultClass;
+            takeOutBtn.className = defaultClass;
+            deliveryBtn.className = defaultClass;
+
+            let selectedBtn;
+            if (mode === '內用') {
+                selectedBtn = dineInBtn;
+            } else if (mode === '外帶') {
+                selectedBtn = takeOutBtn;
+                pickupTimeGroup.classList.remove('hidden'); 
+            } else if (mode === '外送') { 
+                selectedBtn = deliveryBtn;
+                addressGroup.classList.remove('hidden'); 
+                deliveryTimeGroup.classList.remove('hidden'); 
+            }
+            
+            if (selectedBtn) {
+                selectedBtn.className = selectedClass;
+            }
+            
+            lucide.createIcons();
+            modeSelectionContainer.classList.remove('error-border');
+        }
+
+        function showTemporaryMessage(message, isSuccess = false) {
+            let tempMessage = document.getElementById('temp-message');
+            if (!tempMessage) {
+                tempMessage = document.createElement('div');
+                tempMessage.id = 'temp-message';
+                tempMessage.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 px-4 py-3 rounded-xl shadow-lg transition-opacity duration-300 z-[60] opacity-0 text-center font-semibold text-white';
+                document.body.appendChild(tempMessage);
+            }
+            
+            const colorClass = isSuccess ? 'bg-blue-600' : 'bg-red-600';
+            tempMessage.className = tempMessage.className.replace(/bg-red-\d+|bg-blue-\d+/g, colorClass);
+            
+            tempMessage.textContent = message;
+            tempMessage.classList.remove('opacity-0', 'hidden');
+            tempMessage.classList.add('opacity-100');
+
+            setTimeout(() => {
+                tempMessage.classList.remove('opacity-100');
+                tempMessage.classList.add('opacity-0');
+                setTimeout(() => { tempMessage.classList.add('hidden'); }, 500); 
+            }, 4000); 
+        }
+        
+        function validateInput(field) {
+            let element;
+            let isValid = true;
+            let value;
+            const errorClass = 'error-border';
+            
+            if (field === 'mode') {
+                element = document.getElementById('mode-selection');
+                if (!orderMode) {
+                    isValid = false;
+                }
+            } else if (field === 'name') {
+                element = document.getElementById('customerName');
+                value = element.value.trim();
+                if (value.length < 2) {
+                    isValid = false;
+                }
+            } else if (field === 'phone') {
+                element = document.getElementById('customerPhone');
+                value = element.value.trim();
+                if (value.length === 0) {
+                    isValid = false;
+                }
+            } else if (field === 'address') {
+                element = document.getElementById('deliveryAddress');
+                value = element.value.trim();
+                if (orderMode === '外送' && value.length < 5) {
+                    isValid = false;
+                }
+            } else if (field === 'time') { 
+                element = null;
+                if (orderMode === '外送') {
+                    element = document.getElementById('deliveryTime');
+                } else if (orderMode === '外帶') {
+                    element = document.getElementById('pickupTime');
+                }
+                
+                value = element ? element.value.trim() : '';
+                if ((orderMode === '外送' || orderMode === '外帶') && value.length === 0) { 
+                    isValid = false;
+                }
+            }
+
+            if (element) {
+                if (!isValid) {
+                    element.classList.add(errorClass);
+                } else {
+                    element.classList.remove(errorClass);
+                }
+            }
+
+            return isValid;
+        }
+
+        function validateAllFields() {
+            let allValid = true;
+            const validations = [
+                { field: 'mode', message: '❌ 請選擇【用餐模式】！' },
+                { field: 'name', message: '❌ 請輸入有效的【訂購人姓名】！' },
+                { field: 'phone', message: '❌ 請輸入【聯絡電話】！' },
+            ];
+
+            if (orderMode === '外送') {
+                validations.push({ field: 'address', message: '❌ 選擇【外送】模式，請輸入【外送地址】！' });
+                validations.push({ field: 'time', message: '❌ 選擇【外送】模式，請輸入【送達時間】！' });
+            } else if (orderMode === '外帶') {
+                validations.push({ field: 'time', message: '❌ 選擇【外帶】模式，請輸入【取餐時間】！' });
+            }
+
+            for (const v of validations) {
+                const isValid = validateInput(v.field);
+                if (!isValid) {
+                    showTemporaryMessage(v.message);
+                    allValid = false;
+
+                    let elementToFocus;
+                    if (v.field === 'mode') {
+                        elementToFocus = document.getElementById('mode-selection');
+                    } else if (v.field === 'address') {
+                        elementToFocus = document.getElementById('deliveryAddressGroup');
+                    } else if (v.field === 'time') {
+                        elementToFocus = orderMode === '外送' ? document.getElementById('deliveryTimeGroup') : document.getElementById('pickupTimeGroup');
+                    } else {
+                        elementToFocus = document.getElementById(v.field === 'name' ? 'customerName' : 'customerPhone');
+                    }
+
+                    if (elementToFocus) {
+                         elementToFocus.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    
+                    return false; 
+                }
+            }
+            
+            if (orderList.length === 0) { 
+                showTemporaryMessage('❌ 請先點餐，您的訂單是空的！');
+                return false;
+            }
+            
+            return allValid;
+        }
+
+        /** 產生單筆訂單項目的選項與備註文字 */
+        function getModifiersAndRemarkText(item) {
+            let modifiersText = '';
+
+            const selectedModifiers = Object.keys(item.modifiers || {})
+                .filter(key => item.modifiers[key] && (item.applicableModifiers || []).includes(key)) 
+                .map(key => {
+                    const mod = MODIFIER_MAP.get(key);
+                    let label = mod?.label || key;
+                    if (mod && mod.price > 0) {
+                        label += ` (+${mod.price}元)`; 
+                    }
+                    return label;
+                })
+                .join(', ');
+
+            if (selectedModifiers.length > 0) {
+                modifiersText += ` (${selectedModifiers})`;
+            }
+            
+            if (item.itemRemark) {
+                if (modifiersText) {
+                    modifiersText += `；備註: ${item.itemRemark}`;
+                } else {
+                    modifiersText += ` (備註: ${item.itemRemark})`;
+                }
+            }
+            
+            // 如果是自訂數量水餃，則顯示單價資訊
+             if (item.isCustomQty) {
+                const unitPrice = calculateItemPrice({ 
+                    ...item, 
+                    quantity: 1, 
+                    _originalBasePrice: item._originalBasePrice || item.price,
+                    modifiers: item.modifiers // 客製化選項影響單價
+                });
+                // 水餃自訂數量項目的名稱已經包含數量了
+                if (modifiersText) {
+                    modifiersText = `(單價 ${unitPrice}元/顆) ${modifiersText}`;
+                } else {
+                    modifiersText = `(單價 ${unitPrice}元/顆)`;
+                }
+            }
+            
+            return modifiersText;
+        }
+
+        /** * 顯示訂單明細
+         * @param {boolean} forceRender - 即使驗證失敗也強制渲染，用於 removeItem 後的刷新 
+         */
+        function showOrderDetails(forceRender = false) {
+            if (!forceRender && !validateAllFields()) {
+                 return; 
+            }
+            
+            const totalAmount = calculateTotal();
+            const modal = document.getElementById('order-modal');
+            const content = document.getElementById('order-details-content');
+            
+            content.innerHTML = '';
+            
+            // 插入訂購人資訊
+            let infoHtml = `
+                <div class="bg-gray-100 p-3 rounded-lg mb-4 text-sm font-medium">
+                    <p class="text-orange-600 mb-1">【用餐模式】：${orderMode}</p>
+                    ${(orderMode === '外帶' || orderMode === '外送') ? 
+                        `<p class="text-red-600 font-bold">【${orderMode === '外送' ? '送達時間' : '取餐時間'}】：${deliveryPickupTime}</p>` : ''}
+                    <p>【訂購人】：${customerName}</p>
+                    <p>【聯絡電話】：${customerPhone}</p>
+                    ${orderMode === '外送' ? `<p class="text-red-600">【外送地址】：${deliveryAddress}</p>` : ''}
+                    ${orderRemarks ? `<p class="text-blue-600 font-bold">【整體備註】：${orderRemarks}</p>` : ''} 
+                </div>
+                <h4 class="text-lg font-semibold text-gray-800 border-b pb-1 mb-2">餐點明細 (${orderList.length} 項)</h4>
+            `;
+            content.innerHTML += infoHtml;
+            
+            // 產生明細內容 (直接顯示 orderList 每一筆)
+            orderList.forEach((item, index) => {
+                const itemTotal = calculateItemPrice(item);
+                
+                const detailRow = document.createElement('div');
+                detailRow.className = 'flex justify-between items-center text-gray-700 text-base border-b border-gray-100 last:border-b-0 py-2';
+                
+                const modifiersText = getModifiersAndRemarkText(item);
+
+                detailRow.innerHTML = `
+                    <div class="flex-1 min-w-0 pr-2">
+                        <span class="font-semibold">${index + 1}. ${item.name}</span> 
+                        <span class="text-xs text-gray-500 block break-words">${modifiersText}</span>
+                        <span class="font-bold text-orange-600">NT$ ${itemTotal}</span>
+                    </div>
+                    <button onclick="removeItem(${index})" 
+                            class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition duration-150 flex-shrink-0 ml-2 shadow-md" 
+                            title="移除此項目">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                `;
+                content.appendChild(detailRow);
+            });
+
+            document.getElementById('modal-total-amount').textContent = totalAmount;
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        /** 將文字複製到剪貼簿 (跨瀏覽器兼容) */
+        function copyToClipboard(text) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopyTextToClipboard(text));
+            } else {
+                return fallbackCopyTextToClipboard(text);
+            }
+        }
+        
+        function fallbackCopyTextToClipboard(text) {
+            let textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.top = 0;
+            textArea.style.left = 0;
+            textArea.style.opacity = 0;
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                const successful = document.execCommand('copy');
+                document.body.removeChild(textArea);
+                return successful;
+            } catch (err) {
+                document.body.removeChild(textArea);
+                return false;
+            }
+        }
+
+        /** 產生訂單文字，複製，並嘗試跳轉到 LINE 分享介面 */
+        async function sendOrderViaLine() {
+            if (!validateAllFields()) {
+                 return;
+            }
+            
+            const totalAmount = calculateTotal();
+
+            let orderText = `*-- 家的味道 數位訂單 --*\n`;
+            orderText += `【用餐模式】：${orderMode}\n`;
+            
+            if (orderMode === '外帶' || orderMode === '外送') {
+                orderText += `【${orderMode === '外送' ? '送達時間' : '取餐時間'}】：${deliveryPickupTime}\n`; 
+            }
+
+            orderText += `【訂購人】：${customerName}\n`;
+            orderText += `【聯絡電話】：${customerPhone}\n`;
+            
+            if (orderMode === '外送') {
+                orderText += `【外送地址】：${deliveryAddress}\n`;
+            }
+            if (orderRemarks) {
+                orderText += `【整體備註】：${orderRemarks}\n`;
+            }
+            orderText += `\n*-- 餐點明細 (${orderList.length} 項) --*\n`;
+
+            orderList.forEach((item, index) => {
+                const itemTotal = calculateItemPrice(item);
+                const modifiersText = getModifiersAndRemarkText(item);
+                // 顯示項目名稱、客製化選項/備註、總價
+                orderText += `${index + 1}. ${item.name} ${modifiersText} (NT$ ${itemTotal})\n`; 
+            });
+
+            orderText += `\n*-- 總計金額 --*\n`;
+            orderText += `總金額: NT$ ${totalAmount}\n`;
+            orderText += `\n請將此訊息傳給店家。`; 
+
+            // 3. 自動複製到剪貼簿
+            const isCopied = await copyToClipboard(orderText);
+
+            // 4. 嘗試透過深層連結開啟 LINE 分享介面
+            const encodedText = encodeURIComponent(orderText);
+            const lineShareUrl = `https://line.me/R/share?text=${encodedText}`;
+            const win = window.open(lineShareUrl, '_blank');
+            
+            // 5. 根據結果給予明確的訊息
+            if (isCopied) {
+                if (win && !win.closed) {
+                    showTemporaryMessage('✅ 訂單已複製，並嘗試開啟 LINE 分享介面！', true);
+                } else {
+                    showTemporaryMessage('✅ 訂單已複製到剪貼簿！請手動切換到 LINE 貼上並傳送給店家。', true);
+                }
+            } else {
+                 showTemporaryMessage('❌ 自動複製失敗！請在明細視窗中長按文字手動複製，然後切換到 LINE 傳送。');
+            }
+
+            closeOrderModal('order-modal');
+        }
+        
+        /** 渲染菜單主體，並顯示目前已點數量 */
+        function renderMenu() {
+            const listElement = document.getElementById('menu-items-list');
+            listElement.innerHTML = '';
+            
+            // 預先計算每個菜單品項在 orderList 中出現的總次數
+            const itemCounts = orderList.reduce((counts, item) => {
+                // 如果是自訂數量水餃，則使用固定名稱來計算計數 (因為 name 包含數量)
+                const key = item.isCustomQty 
+                    ? `${item.categoryKey}-${item.group}-Custom` 
+                    : `${item.categoryKey}-${item.name}`; 
+                    
+                counts[key] = (counts[key] || 0) + 1;
+                return counts;
+            }, {});
+
+            menuData.forEach((cat, catIndex) => {
+                const header = document.createElement('div');
+                header.className = 'category-header rounded-md';
+                header.textContent = `【${cat.category}】`;
+                listElement.appendChild(header);
+
+                let currentGroup = null;
+                let groupDiv = null;      
+
+                cat.items.forEach((item, itemIndex) => {
+                    const fullIndex = `${catIndex}-${itemIndex}`;
+                    
+                    // 針對自訂數量水餃，使用固定鍵計算
+                    const itemKey = item.isCustomQty 
+                        ? `${cat.categoryKey}-${item.group}-Custom` 
+                        : `${cat.categoryKey}-${item.name}`;
+                        
+                    const currentQty = itemCounts[itemKey] || 0;
+
+                    // 處理分組邏輯 (略)
+                    if (item.group) {
+                        if (item.group !== currentGroup) {
+                            if (groupDiv) {
+                                listElement.appendChild(groupDiv);
+                            }
+                            currentGroup = item.group;
+                            groupDiv = document.createElement('div');
+                            groupDiv.className = `${item.groupColor} p-3 mt-4 rounded-xl shadow-md border border-gray-200`;
+                            const groupTitle = document.createElement('h4');
+                            groupTitle.className = 'text-lg font-bold text-gray-800 mb-2 border-b-2 border-dashed border-gray-300 pb-1';
+                            groupTitle.textContent = item.group;
+                            groupDiv.appendChild(groupTitle);
+                        }
+                    } else if (groupDiv) {
+                        listElement.appendChild(groupDiv);
+                        groupDiv = null;
+                        currentGroup = null;
+                    }
+                    
+                    // --- 渲染主要品項行 (Item Row) ---
+                    const row = document.createElement('div');
+                    row.className = `item-row flex items-center justify-between py-3 px-3 border-b border-gray-100 last:border-b-0 ${itemIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`;
+                    
+                    const namePrice = document.createElement('div');
+                    namePrice.className = 'flex-1 pr-4';
+                    
+                    // 價格顯示調整：自訂水餃顯示單價，其他顯示總價
+                    const priceDisplay = item.isCustomQty ? `(單顆 NT$ ${item.price})` : `NT$ ${item.price}`;
+
+                    let nameDisplay = `<div class="font-bold text-gray-900">${item.name} <span class="text-sm font-semibold text-gray-500 ml-1">${priceDisplay}</span></div>`;
+                    
+                    if (currentQty > 0) {
+                        nameDisplay += `<div class="text-xs text-blue-600 font-bold mt-1 flex items-center">
+                                            <i data-lucide="check-circle" class="w-4 h-4 mr-1"></i> 已點 ${currentQty} 筆 
+                                        </div>`;
+                    }
+                    namePrice.innerHTML = nameDisplay;
+                    row.appendChild(namePrice);
+
+                    const addBtn = document.createElement('button');
+                    addBtn.className = 'flex items-center justify-center bg-orange-500 text-white font-bold py-2 px-3 rounded-lg hover:bg-orange-600 transition duration-150 shadow-md flex-shrink-0';
+                    addBtn.innerHTML = '<i data-lucide="shopping-cart" class="w-4 h-4 mr-1"></i> 加入訂單';
+                    addBtn.onclick = () => openCustomizationModal(catIndex, itemIndex);
+                    
+                    row.appendChild(addBtn);
+
+                    if (groupDiv) {
+                        groupDiv.appendChild(row);
+                    } else {
+                        listElement.appendChild(row);
+                    }
+                    lucide.createIcons();
+                });
+
+                if (groupDiv) {
+                    listElement.appendChild(groupDiv);
+                }
+            });
+        }
+        
+        // --- 初始化 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMenu();
+            calculateTotal();
+            validateInput('mode');
+            validateInput('name');
+            validateInput('phone');
+        });
+    </script>
+</body>
+</html>
+
