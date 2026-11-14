@@ -159,20 +159,20 @@
                        class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
             </div>
 
-            <!-- 姓名輸入 -->
-            <div class="mb-4">
-                <label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">訂購人姓名 <span class="text-red-500">*</span></label>
-                <input type="text" id="customerName" placeholder="請輸入姓名" oninput="updateCustomerInfo('name', this.value)"
-                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
-            </div>
+            <!-- 訂購人姓名與電話：只有選擇外送時才顯示 -->
+            <div id="customerInfoGroup" class="hidden">
+                <div class="mb-4">
+                    <label for="customerName" class="block text-sm font-medium text-gray-700 mb-1">訂購人姓名 <span class="text-red-500">*</span></label>
+                    <input type="text" id="customerName" placeholder="請輸入姓名" oninput="updateCustomerInfo('name', this.value)"
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
+                </div>
 
-            <!-- 電話輸入 -->
-            <div>
-                <label for="customerPhone" class="block text-sm font-medium text-gray-700 mb-1">聯絡電話 <span class="text-red-500">*</span></label>
-                <input type="tel" id="customerPhone" placeholder="例如: 0912-345678 #123 (可輸入 -*#() 等符號)" oninput="updateCustomerInfo('phone', this.value)"
-                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
-            </div>
-            
+                <div>
+                    <label for="customerPhone" class="block text-sm font-medium text-gray-700 mb-1">聯絡電話 <span class="text-red-500">*</span></label>
+                    <input type="tel" id="customerPhone" placeholder="例如: 0912-345678 #123 (可輸入 -*#() 等符號)" oninput="updateCustomerInfo('phone', this.value)"
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150">
+                </div>
+            </div>            
             <!-- 備註輸入欄 (已更新提示文字) -->
             <div class="mt-4">
                 <label for="orderRemarks" class="block text-sm font-medium text-gray-700 mb-1">整體訂單備註</label>
@@ -688,7 +688,8 @@
         function setOrderMode(mode) {
             const addressGroup = document.getElementById('deliveryAddressGroup'); 
             const deliveryTimeGroup = document.getElementById('deliveryTimeGroup'); 
-            const pickupTimeGroup = document.getElementById('pickupTimeGroup');     
+            const pickupTimeGroup = document.getElementById('pickupTimeGroup');
+            const customerInfoGroup = document.getElementById('customerInfoGroup');
 
             document.getElementById('deliveryAddress').value = ''; 
             document.getElementById('deliveryTime').value = '';
@@ -698,7 +699,8 @@
 
             addressGroup.classList.add('hidden');
             deliveryTimeGroup.classList.add('hidden'); 
-            pickupTimeGroup.classList.add('hidden'); 
+            pickupTimeGroup.classList.add('hidden');
+            customerInfoGroup.classList.add('hidden');
 
             orderMode = mode;
             const dineInBtn = document.getElementById('mode-dine-in');
@@ -722,8 +724,9 @@
                 pickupTimeGroup.classList.remove('hidden'); 
             } else if (mode === '外送') { 
                 selectedBtn = deliveryBtn;
-                addressGroup.classList.remove('hidden'); 
-                deliveryTimeGroup.classList.remove('hidden'); 
+                addressGroup.classList.remove('hidden');
+                deliveryTimeGroup.classList.remove('hidden');
+                customerInfoGroup.classList.remove('hidden');
             }
             
             if (selectedBtn) {
@@ -739,13 +742,16 @@
             if (!tempMessage) {
                 tempMessage = document.createElement('div');
                 tempMessage.id = 'temp-message';
-                tempMessage.className = 'fixed top-4 left-1/2 transform -translate-x-1/2 px-4 py-3 rounded-xl shadow-lg transition-opacity duration-300 z-[60] opacity-0 text-center font-semibold text-white';
                 document.body.appendChild(tempMessage);
             }
-            
-            const colorClass = isSuccess ? 'bg-blue-600' : 'bg-red-600';
-            tempMessage.className = tempMessage.className.replace(/bg-red-\d+|bg-blue-\d+/g, colorClass);
-            
+
+            // 高對比提示：淡色背景搭配深色文字，手機上也容易閱讀
+            const baseClass = 'fixed top-4 left-1/2 transform -translate-x-1/2 px-4 py-3 rounded-xl shadow-lg transition-opacity duration-300 z-[60] opacity-0 text-center font-bold border';
+            const colorClass = isSuccess
+                ? 'bg-green-100 text-green-900 border-green-300'
+                : 'bg-amber-100 text-amber-950 border-amber-300';
+            tempMessage.className = `${baseClass} ${colorClass}`;
+
             tempMessage.textContent = message;
             tempMessage.classList.remove('opacity-0', 'hidden');
             tempMessage.classList.add('opacity-100');
@@ -815,13 +821,13 @@
             let allValid = true;
             const validations = [
                 { field: 'mode', message: '❌ 請選擇【用餐模式】！' },
-                { field: 'name', message: '❌ 請輸入有效的【訂購人姓名】！' },
-                { field: 'phone', message: '❌ 請輸入【聯絡電話】！' },
             ];
 
             if (orderMode === '外送') {
                 validations.push({ field: 'address', message: '❌ 選擇【外送】模式，請輸入【外送地址】！' });
                 validations.push({ field: 'time', message: '❌ 選擇【外送】模式，請輸入【送達時間】！' });
+                validations.push({ field: 'name', message: '❌ 請輸入有效的【訂購人姓名】！' });
+                validations.push({ field: 'phone', message: '❌ 請輸入【聯絡電話】！' });
             } else if (orderMode === '外帶') {
                 validations.push({ field: 'time', message: '❌ 選擇【外帶】模式，請輸入【取餐時間】！' });
             }
@@ -926,9 +932,10 @@
                     <p class="text-orange-600 mb-1">【用餐模式】：${orderMode}</p>
                     ${(orderMode === '外帶' || orderMode === '外送') ? 
                         `<p class="text-red-600 font-bold">【${orderMode === '外送' ? '送達時間' : '取餐時間'}】：${deliveryPickupTime}</p>` : ''}
-                    <p>【訂購人】：${customerName}</p>
-                    <p>【聯絡電話】：${customerPhone}</p>
-                    ${orderMode === '外送' ? `<p class="text-red-600">【外送地址】：${deliveryAddress}</p>` : ''}
+                    ${orderMode === '外送' ? `
+                        <p>【訂購人】：${customerName}</p>
+                        <p>【聯絡電話】：${customerPhone}</p>
+                        <p class="text-red-600">【外送地址】：${deliveryAddress}</p>` : ''}
                     ${orderRemarks ? `<p class="text-blue-600 font-bold">【整體備註】：${orderRemarks}</p>` : ''} 
                 </div>
                 <h4 class="text-lg font-semibold text-gray-800 border-b pb-1 mb-2">餐點明細 (${orderList.length} 項)</h4>
@@ -1008,11 +1015,10 @@
                 orderText += `【${orderMode === '外送' ? '送達時間' : '取餐時間'}】：${deliveryPickupTime}\n`; 
             }
 
-            orderText += `【訂購人】：${customerName}\n`;
-            orderText += `【聯絡電話】：${customerPhone}\n`;
-            
             if (orderMode === '外送') {
-                orderText += `【外送地址】：${deliveryAddress}\n`;
+                orderText += `【訂購人】：${customerName}\\n`;
+                orderText += `【聯絡電話】：${customerPhone}\\n`;
+                orderText += `【外送地址】：${deliveryAddress}\\n`;
             }
             if (orderRemarks) {
                 orderText += `【整體備註】：${orderRemarks}\n`;
