@@ -264,14 +264,19 @@
             <h3 id="custom-modal-title" class="text-2xl font-bold mb-4 border-b pb-2 text-gray-800">客製化: 品項名稱</h3>
             <div id="custom-modal-price" class="text-lg font-semibold text-orange-600 mb-4"></div>
 
-            <!-- Quantity Input Group (for custom qty items like 水餃) -->
-            <div id="custom-modal-quantity-group" class="mb-6 hidden">
-                <label for="custom-item-quantity" class="block text-sm font-medium text-gray-700 mb-1">
-                    購買數量 (顆) <span class="text-red-500">*</span>
+            <!-- 一般餐點選份數；水餃可輸入顆數 -->
+            <div id="custom-modal-quantity-group" class="mb-6 rounded-xl bg-orange-50 border border-orange-200 p-3">
+                <label id="custom-quantity-label" for="custom-item-quantity" class="block text-sm font-bold text-gray-700 mb-2">
+                    購買份數 <span class="text-red-500">*</span>
                 </label>
-                <input type="number" id="custom-item-quantity" value="10" min="1" 
+                <div id="serving-quantity-controls" class="flex items-center justify-center gap-4">
+                    <button type="button" onclick="changeModalQuantity(-1)" aria-label="減少份數" class="w-11 h-11 rounded-full bg-white border border-gray-300 text-2xl font-bold text-gray-700 shadow-sm">−</button>
+                    <span id="serving-quantity-display" class="min-w-12 text-center text-2xl font-extrabold text-orange-600">1</span>
+                    <button type="button" onclick="changeModalQuantity(1)" aria-label="增加份數" class="w-11 h-11 rounded-full bg-orange-500 text-white text-2xl font-bold shadow-sm">＋</button>
+                </div>
+                <input type="number" id="custom-item-quantity" value="1" min="1" step="1"
                        oninput="updateModalDynamicPrice()"
-                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150 text-xl font-bold text-center">
+                       class="hidden w-full p-3 border border-gray-300 rounded-lg focus:ring-orange-500 focus:border-orange-500 transition duration-150 text-xl font-bold text-center">
             </div>
 
             <!-- 客製化選項 (Modifiers) -->
@@ -469,8 +474,8 @@
             const total = orderList.reduce((sum, item) => sum + calculateItemPrice(item), 0);
             document.getElementById('total-amount').textContent = total;
             
-            // 計算總品項數 (而不是總顆數)
-            const itemCount = orderList.length; 
+            // 購物車徽章顯示總份數／總顆數
+            const itemCount = orderList.reduce((sum, item) => sum + (parseInt(item.quantity, 10) || 1), 0); 
             const badge = document.getElementById('cart-item-count');
             if (itemCount > 0) {
                 badge.textContent = itemCount;
@@ -504,16 +509,25 @@
             const qtyInput = document.getElementById('custom-item-quantity');
             const priceDisplay = document.getElementById('custom-modal-price');
 
+            const quantityLabel = document.getElementById('custom-quantity-label');
+            const servingControls = document.getElementById('serving-quantity-controls');
+            const servingDisplay = document.getElementById('serving-quantity-display');
+            qtyGroup.classList.remove('hidden');
             if (itemTemplate.isCustomQty) {
-                qtyGroup.classList.remove('hidden');
-                qtyInput.value = 10; // 預設水餃數量為 10
+                quantityLabel.textContent = '購買數量（顆）';
+                servingControls.classList.add('hidden');
+                qtyInput.classList.remove('hidden');
+                qtyInput.value = 10;
                 currentItemTemplate.quantity = 10;
                 priceDisplay.textContent = `水餃單價 NT$ ${itemTemplate.price} / 顆`;
             } else {
-                qtyGroup.classList.add('hidden');
-                qtyInput.value = 1; 
+                quantityLabel.textContent = '購買份數';
+                servingControls.classList.remove('hidden');
+                qtyInput.classList.add('hidden');
+                qtyInput.value = 1;
+                servingDisplay.textContent = '1';
                 currentItemTemplate.quantity = 1;
-                priceDisplay.textContent = `原價 NT$ ${itemTemplate.price}`;
+                priceDisplay.textContent = `單份 NT$ ${itemTemplate.price}`;
             }
 
             // 3. 渲染標題
@@ -565,8 +579,10 @@
 
             const qtyInput = document.getElementById('custom-item-quantity');
             // 如果是自訂數量，則從輸入框讀取數量，否則為 1
-            const currentQty = currentItemTemplate.isCustomQty ? (parseInt(qtyInput.value) || 0) : 1; 
+            const currentQty = currentItemTemplate.isCustomQty ? (parseInt(qtyInput.value, 10) || 0) : (parseInt(currentItemTemplate.quantity, 10) || 1);
             currentItemTemplate.quantity = currentQty;
+            const servingDisplay = document.getElementById('serving-quantity-display');
+            if (!currentItemTemplate.isCustomQty && servingDisplay) servingDisplay.textContent = currentQty;
 
             // 基礎價格 (水餃為單顆價，其他為總價)
             let pricePerUnit = currentItemTemplate.price; 
@@ -589,8 +605,8 @@
                 // 水餃 (自訂數量): pricePerUnit = 5
                 totalItemPrice = (pricePerUnit + modifierCostPerUnit) * currentQty;
             } else {
-                // 10 顆水餃 (price = 50): totalItemPrice = 50 + (客製化費用 * 1)
-                totalItemPrice = pricePerUnit + modifierCostPerUnit;
+                // 一般餐點：每份價格（含加料）乘以份數
+                totalItemPrice = (pricePerUnit + modifierCostPerUnit) * currentQty;
             }
             
 
@@ -601,11 +617,18 @@
                     <span class="text-xl font-bold">總價預估: NT$ ${totalItemPrice}</span>
                 `;
             } else {
-                 totalDisplay.textContent = `原價 NT$ ${pricePerUnit} / 總價預估: NT$ ${totalItemPrice}`;
+                 totalDisplay.textContent = `單份 NT$ ${pricePerUnit} × ${currentQty} 份 / 總價預估: NT$ ${totalItemPrice}`;
             }
 
             // 清理錯誤提示
             qtyInput.classList.remove('error-border');
+        }
+
+        function changeModalQuantity(delta) {
+            if (!currentItemTemplate || currentItemTemplate.isCustomQty) return;
+            const next = Math.max(1, (parseInt(currentItemTemplate.quantity, 10) || 1) + delta);
+            currentItemTemplate.quantity = next;
+            updateModalDynamicPrice();
         }
 
         function handleTempModifierChange(modifierKey, checked) {
@@ -625,13 +648,15 @@
             const qtyInput = document.getElementById('custom-item-quantity');
 
             if (currentItemTemplate.isCustomQty) {
-                quantity = parseInt(qtyInput.value) || 0;
+                quantity = parseInt(qtyInput.value, 10) || 0;
                 if (quantity <= 0) {
                     showTemporaryMessage('❌ 請輸入有效的數量 (至少 1 顆)！');
                     qtyInput.classList.add('error-border');
                     return;
                 }
                 itemDisplayName = `水餃 ${quantity} 顆`;
+            } else {
+                quantity = Math.max(1, parseInt(currentItemTemplate.quantity, 10) || 1);
             }
             qtyInput.classList.remove('error-border');
             
@@ -639,7 +664,7 @@
             const finalItem = {
                 // 將原始資訊存起來，供 calculateItemPrice 使用
                 ...currentItemTemplate,
-                // 覆寫顯示名稱和數量 (固定數量項目 quantity 仍為 1)
+                // 覆寫顯示名稱和數量（一般餐點可選多份）
                 name: itemDisplayName, 
                 quantity: quantity, 
                 itemRemark: remark,
@@ -953,7 +978,7 @@
 
                 detailRow.innerHTML = `
                     <div class="flex-1 min-w-0 pr-2">
-                        <span class="font-semibold">${index + 1}. ${item.name}</span> 
+                        <span class="font-semibold">${index + 1}. ${item.name}${item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`}</span> 
                         <span class="text-xs text-gray-500 block break-words">${modifiersText}</span>
                         <span class="font-bold text-orange-600">NT$ ${itemTotal}</span>
                     </div>
@@ -1029,7 +1054,8 @@
                 const itemTotal = calculateItemPrice(item);
                 const modifiersText = getModifiersAndRemarkText(item);
                 // 顯示項目名稱、客製化選項/備註、總價
-                orderText += `${index + 1}. ${item.name} ${modifiersText} (NT$ ${itemTotal})\n`; 
+                const quantityLabel = item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`;
+                orderText += `${index + 1}. ${item.name}${quantityLabel} ${modifiersText} (NT$ ${itemTotal})\n`; 
             });
 
             orderText += `\n*-- 總計金額 --*\n`;
@@ -1070,7 +1096,7 @@
                     ? `${item.categoryKey}-${item.group}-Custom` 
                     : `${item.categoryKey}-${item.name}`; 
                     
-                counts[key] = (counts[key] || 0) + 1;
+                counts[key] = (counts[key] || 0) + (parseInt(item.quantity, 10) || 1);
                 return counts;
             }, {});
 
@@ -1127,7 +1153,7 @@
                     
                     if (currentQty > 0) {
                         nameDisplay += `<div class="text-xs text-blue-600 font-bold mt-1 flex items-center">
-                                            <i data-lucide="check-circle" class="w-4 h-4 mr-1"></i> 已點 ${currentQty} 筆 
+                                            <i data-lucide="check-circle" class="w-4 h-4 mr-1"></i> 已選 ${currentQty} ${item.isCustomQty ? '顆' : '份'} 
                                         </div>`;
                     }
                     namePrice.innerHTML = nameDisplay;
