@@ -30,12 +30,24 @@
             border-bottom: 4px solid #f6ad55; /* 橘色強調線 */
         }
         .category-header {
-            background-color: #edf2f7; /* 淺灰色背景 */
-            color: #2d3748;
-            padding: 0.5rem 1rem;
-            font-weight: 600;
-            border-left: 5px solid #f6ad55;
-            margin-top: 1rem;
+            background: linear-gradient(90deg, #fff1dc 0%, #fffaf2 100%);
+            color: #7c2d12;
+            padding: 0.8rem 1rem;
+            font-size: 1.5rem;
+            line-height: 1.35;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            border-left: 7px solid #c2410c;
+            border-bottom: 2px solid #fed7aa;
+            border-radius: 0.65rem;
+            margin-top: 1.25rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 2px 6px rgba(124, 45, 18, 0.10);
+        }
+        @media (min-width: 640px) {
+            .category-header {
+                font-size: 1.65rem;
+            }
         }
         .fixed-bottom-bar {
             position: fixed;
@@ -190,8 +202,7 @@
             <!-- *** START: 新增的紅色粗體提示 (字體加大到 text-lg) *** -->
             <div class="py-4 px-3 mx-4 mt-2 text-lg text-red-700 font-extrabold border-2 border-red-300 bg-red-100 rounded-xl shadow-md">
                 📌單項請使用「加入訂單」後彈出-確認加入📌<br>
-               ★★【因每一筆都是獨特的客製化項目,<br>
-                同品項可選擇份數，不同客製化請分開加入】★★
+               ★★【同品項可直接選擇份數「加入訂單」，<br>☞☞不同客製化請分開加入， <br>☞☞加大份量均在選單裡】★★
             </div>
             <!-- *** END: 紅色粗體提示 *** -->
 
@@ -208,7 +219,7 @@
                 <!-- 藍色粗體提示 -->
                 <li class="text-blue-700 font-extrabold">訂購資訊 請填寫完成才能查看明細。</li>
                 <!-- ************************ -->
-                <li>餐點現點現做請耐心等候。</li>
+                <li>為了讓每份餐點都能用心準備、準時送達，敬請提前預訂，感謝您的配合與體諒！。</li>
                 <li class="text-base font-extrabold text-red-700">結帳限現金當面點清。</li>
             </ul>
         </div>
@@ -329,15 +340,15 @@
                 categoryKey: 'noodle_category', 
                 items: [
                     // 麵類項目加入 side_dishes_modifiers
-                    { name: '乾麵 (細麵)', group: '乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '乾麵 (寬麵)', group: '乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '乾麵 (鹽水意麵)', group: '乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '湯麵 (細麵)', group: '湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '湯麵 (寬麵)', group: '湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '湯麵 (鹽水意麵)', group: '湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '麻醬麵 (細麵)', group: '麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '麻醬麵 (寬麵)', group: '麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '麻醬麵 (鹽水意麵)', group: '麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '乾麵 (細麵)', group: '💙乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '乾麵 (寬麵)', group: '💙乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '乾麵 (鹽水意麵)', group: '💙乾麵', groupColor: 'bg-yellow-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '湯麵 (細麵)', group: '💚湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '湯麵 (寬麵)', group: '💚湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '湯麵 (鹽水意麵)', group: '💚湯麵', groupColor: 'bg-blue-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '麻醬麵 (細麵)', group: '💜麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '麻醬麵 (寬麵)', group: '💜麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '麻醬麵 (鹽水意麵)', group: '💜麻醬麵', groupColor: 'bg-green-100', price: 55, applicableModifiers: ['noodles', 'no_veg', 'egg', 'spice', ...side_dishes_modifiers] },
                 ]
             },
             { 
@@ -373,7 +384,7 @@
                 ]
             },
             { 
-                category: '便當類 (四種配菜)', 
+                category: '便當類', 
                 categoryKey: 'bento_category', 
                 items: [
                     // 便當類項目加入 side_dishes_modifiers
@@ -406,8 +417,8 @@
                 categoryKey: 'side_dish_category',
                 items: [
                     // ** 水餃類品項: 保留 10 顆固定選項 及 自訂數量 **
-                    { name: '水餃 10 顆', group: '水餃', groupColor: 'bg-pink-100', price: 50, applicableModifiers: ['spice', 'egg'] },
-                    { name: '水餃 (自訂數量)', group: '水餃', groupColor: 'bg-pink-100', price: 5, applicableModifiers: ['spice', 'egg'], isCustomQty: true }, 
+                    { name: '水餃 10 顆', group: '☋水餃', groupColor: 'bg-pink-100', price: 50, applicableModifiers: ['spice', 'egg'] },
+                    { name: '水餃 (自訂數量)', group: '☋水餃', groupColor: 'bg-pink-100', price: 5, applicableModifiers: ['spice', 'egg'], isCustomQty: true }, 
                     // 其他小菜類維持不變
                     { name: '滷蛋', price: 10, applicableModifiers: ['spice'] },
                     { name: '貢丸', price: 10, applicableModifiers: ['spice'] },
@@ -937,6 +948,37 @@
             return modifiersText;
         }
 
+        /**
+         * 依照網站菜單的分類與品項順序排列訂單。
+         * 保留原始 orderList 索引，確保明細中的「移除」按鈕不會刪錯品項。
+         */
+        function getMenuOrderedEntries() {
+            return orderList
+                .map((item, originalIndex) => {
+                    const categoryIndex = menuData.findIndex(cat => cat.categoryKey === item.categoryKey);
+                    const category = menuData[categoryIndex];
+                    let itemIndex = category
+                        ? category.items.findIndex(template => {
+                            if (item.isCustomQty) return template.isCustomQty === true;
+                            return !template.isCustomQty && template.name === item.name;
+                        })
+                        : -1;
+
+                    // 若舊訂單資料找不到完全相同名稱，放在該分類最後，不遺失訂單。
+                    return {
+                        item,
+                        originalIndex,
+                        categoryIndex: categoryIndex < 0 ? Number.MAX_SAFE_INTEGER : categoryIndex,
+                        itemIndex: itemIndex < 0 ? Number.MAX_SAFE_INTEGER : itemIndex
+                    };
+                })
+                .sort((a, b) =>
+                    a.categoryIndex - b.categoryIndex ||
+                    a.itemIndex - b.itemIndex ||
+                    a.originalIndex - b.originalIndex
+                );
+        }
+
         /** * 顯示訂單明細
          * @param {boolean} forceRender - 即使驗證失敗也強制渲染，用於 removeItem 後的刷新 
          */
@@ -967,8 +1009,8 @@
             `;
             content.innerHTML += infoHtml;
             
-            // 產生明細內容 (直接顯示 orderList 每一筆)
-            orderList.forEach((item, index) => {
+            // 產生明細內容：依照網站菜單順序排列
+            getMenuOrderedEntries().forEach(({ item, originalIndex }, index) => {
                 const itemTotal = calculateItemPrice(item);
                 
                 const detailRow = document.createElement('div');
@@ -982,7 +1024,7 @@
                         <span class="text-xs text-gray-500 block break-words">${modifiersText}</span>
                         <span class="font-bold text-orange-600">NT$ ${itemTotal}</span>
                     </div>
-                    <button onclick="removeItem(${index})" 
+                    <button onclick="removeItem(${originalIndex})" 
                             class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition duration-150 flex-shrink-0 ml-2 shadow-md" 
                             title="移除此項目">
                         <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -1050,7 +1092,8 @@
             }
             orderText += `\n*-- 餐點明細 (${orderList.length} 項) --*\n`;
 
-            orderList.forEach((item, index) => {
+            // LINE 訂單內容也依照網站菜單順序排列
+            getMenuOrderedEntries().forEach(({ item }, index) => {
                 const itemTotal = calculateItemPrice(item);
                 const modifiersText = getModifiersAndRemarkText(item);
                 // 顯示項目名稱、客製化選項/備註、總價
@@ -1103,7 +1146,17 @@
             menuData.forEach((cat, catIndex) => {
                 const header = document.createElement('div');
                 header.className = 'category-header rounded-md';
-                header.textContent = `【${cat.category}】`;
+                const categoryIcons = {
+                    '麵類': '🍜',
+                    '飯類': '🍚',
+                    '羹類': '🥣',
+                    '炒類': '🥘',
+                    '便當類': '🍱',
+                    '湯類': '🍲',
+                    '小菜類': '🥗'
+                };
+                const categoryIcon = categoryIcons[cat.category] || '🍽️';
+                header.innerHTML = `<span class="mr-2" aria-hidden="true">${categoryIcon}</span>【${cat.category}】<span class="ml-2" aria-hidden="true">${categoryIcon}</span>`;
                 listElement.appendChild(header);
 
                 let currentGroup = null;
