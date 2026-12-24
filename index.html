@@ -430,6 +430,10 @@
                     { name: '燙青菜', price: 30, applicableModifiers: ['spice'] },
                     { name: '肝連肉', price: 40, applicableModifiers: ['spice'] },
                     { name: '嘴邊肉', price: 40, applicableModifiers: ['spice'] },
+                    { name: '單點雞排', price: 65, applicableModifiers: ['spice'] }, 
+                    { name: '單點雞腿', price: 55, applicableModifiers: ['spice'] }, 
+                    { name: '單點排骨', price: 45, applicableModifiers: ['spice'] },
+                    { name: '單點鯖魚', price: 40, applicableModifiers: ['spice'] },
                 ]
             },
         ];
@@ -901,51 +905,26 @@
             return allValid;
         }
 
-        /** 產生單筆訂單項目的選項與備註文字 */
+        /** 產生自訂數量品項的單價提示；客製化與備註改以醒目標籤分開呈現。 */
         function getModifiersAndRemarkText(item) {
-            let modifiersText = '';
+            if (!item.isCustomQty) return '';
+            const unitPrice = calculateItemPrice({
+                ...item,
+                quantity: 1,
+                _originalBasePrice: item._originalBasePrice || item.price,
+                modifiers: item.modifiers
+            });
+            return `單價 ${unitPrice} 元／顆`;
+        }
 
-            const selectedModifiers = Object.keys(item.modifiers || {})
-                .filter(key => item.modifiers[key] && (item.applicableModifiers || []).includes(key)) 
+        /** 取得訂單品項已選擇的客製化文字（含加價）。 */
+        function getSelectedModifierLabels(item) {
+            return Object.keys(item.modifiers || {})
+                .filter(key => item.modifiers[key] && (item.applicableModifiers || []).includes(key))
                 .map(key => {
                     const mod = MODIFIER_MAP.get(key);
-                    let label = mod?.label || key;
-                    if (mod && mod.price > 0) {
-                        label += ` (+${mod.price}元)`; 
-                    }
-                    return label;
-                })
-                .join(', ');
-
-            if (selectedModifiers.length > 0) {
-                modifiersText += ` (${selectedModifiers})`;
-            }
-            
-            if (item.itemRemark) {
-                if (modifiersText) {
-                    modifiersText += `；備註: ${item.itemRemark}`;
-                } else {
-                    modifiersText += ` (備註: ${item.itemRemark})`;
-                }
-            }
-            
-            // 如果是自訂數量水餃，則顯示單價資訊
-             if (item.isCustomQty) {
-                const unitPrice = calculateItemPrice({ 
-                    ...item, 
-                    quantity: 1, 
-                    _originalBasePrice: item._originalBasePrice || item.price,
-                    modifiers: item.modifiers // 客製化選項影響單價
+                    return mod ? `${mod.label}${mod.price > 0 ? `（+${mod.price}元）` : ''}` : key;
                 });
-                // 水餃自訂數量項目的名稱已經包含數量了
-                if (modifiersText) {
-                    modifiersText = `(單價 ${unitPrice}元/顆) ${modifiersText}`;
-                } else {
-                    modifiersText = `(單價 ${unitPrice}元/顆)`;
-                }
-            }
-            
-            return modifiersText;
         }
 
         /**
@@ -979,6 +958,42 @@
                 );
         }
 
+
+        /**
+         * 將排序後的訂單依大分類分組。
+         * 每一分類的小計都直接加總 calculateItemPrice，確保與總計使用相同計價規則。
+         */
+        function getGroupedOrderEntries() {
+            const groups = [];
+            getMenuOrderedEntries().forEach(entry => {
+                const category = menuData[entry.categoryIndex]?.category || '其他品項';
+                let group = groups.find(g => g.category === category);
+                if (!group) {
+                    group = { category, entries: [], subtotal: 0, portionCount: 0 };
+                    groups.push(group);
+                }
+                group.entries.push(entry);
+                group.subtotal += calculateItemPrice(entry.item);
+                // 一筆自訂水餃（例如 5 顆）算 1 份；一般餐點依選購份數計算。
+                // 固定 10 顆水餃若選 2 份，仍計為 2 份。
+                group.portionCount += entry.item.isCustomQty ? 1 : (parseInt(entry.item.quantity, 10) || 1);
+            });
+            return groups;
+        }
+
+        /** 計算訂單摘要：只統計訂單明細筆數，不混合份數與顆數。 */
+        function getOrderSummary() {
+            return { lineCount: orderList.length };
+        }
+
+        /** 產生台灣時區的訂單建立時間。 */
+        function getOrderCreatedAt() {
+            return new Intl.DateTimeFormat('zh-TW', {
+                timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+                hour: '2-digit', minute: '2-digit', hour12: false
+            }).format(new Date());
+        }
+
         /** * 顯示訂單明細
          * @param {boolean} forceRender - 即使驗證失敗也強制渲染，用於 removeItem 後的刷新 
          */
@@ -994,7 +1009,13 @@
             content.innerHTML = '';
             
             // 插入訂購人資訊
+            const summary = getOrderSummary();
             let infoHtml = `
+                <div class="bg-amber-50 border-2 border-amber-200 p-3 rounded-xl mb-4 text-sm font-medium">
+                    <div class="font-extrabold text-amber-900 text-base mb-2">📋 訂單摘要</div>
+                    <div class="flex justify-between"><span>餐點項目筆數</span><strong>${summary.lineCount} 項</strong></div>
+                    <div class="flex justify-between text-lg text-orange-700 mt-2"><span>訂單總金額</span><strong>NT$ ${totalAmount}</strong></div>
+                </div>
                 <div class="bg-gray-100 p-3 rounded-lg mb-4 text-sm font-medium">
                     <p class="text-orange-600 mb-1">【用餐模式】：${orderMode}</p>
                     ${(orderMode === '外帶' || orderMode === '外送') ? 
@@ -1005,32 +1026,75 @@
                         <p class="text-red-600">【外送地址】：${deliveryAddress}</p>` : ''}
                     ${orderRemarks ? `<p class="text-blue-600 font-bold">【整體備註】：${orderRemarks}</p>` : ''} 
                 </div>
-                <h4 class="text-lg font-semibold text-gray-800 border-b pb-1 mb-2">餐點明細 (${orderList.length} 項)</h4>
+                <h4 class="text-lg font-semibold text-gray-800 border-b pb-1 mb-2">餐點明細（${summary.lineCount} 項）</h4>
             `;
             content.innerHTML += infoHtml;
             
-            // 產生明細內容：依照網站菜單順序排列
-            getMenuOrderedEntries().forEach(({ item, originalIndex }, index) => {
-                const itemTotal = calculateItemPrice(item);
-                
-                const detailRow = document.createElement('div');
-                detailRow.className = 'flex justify-between items-center text-gray-700 text-base border-b border-gray-100 last:border-b-0 py-2';
-                
-                const modifiersText = getModifiersAndRemarkText(item);
+            // 依照菜單大分類分組顯示，並在每一類結尾列出小計
+            let itemNumber = 0;
+            getGroupedOrderEntries().forEach(group => {
+                const categorySection = document.createElement('section');
+                categorySection.className = 'mb-4 rounded-xl border-2 border-orange-200 overflow-hidden bg-white';
 
-                detailRow.innerHTML = `
-                    <div class="flex-1 min-w-0 pr-2">
-                        <span class="font-semibold">${index + 1}. ${item.name}${item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`}</span> 
-                        <span class="text-xs text-gray-500 block break-words">${modifiersText}</span>
-                        <span class="font-bold text-orange-600">NT$ ${itemTotal}</span>
-                    </div>
-                    <button onclick="removeItem(${originalIndex})" 
-                            class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition duration-150 flex-shrink-0 ml-2 shadow-md" 
-                            title="移除此項目">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
-                `;
-                content.appendChild(detailRow);
+                const categoryHeader = document.createElement('div');
+                categoryHeader.className = 'bg-orange-50 px-3 py-2 font-extrabold text-orange-900 border-b-2 border-orange-200';
+                categoryHeader.textContent = `【${group.category}】（共 ${group.portionCount} 份）`; 
+                categorySection.appendChild(categoryHeader);
+
+                group.entries.forEach(({ item, originalIndex }) => {
+                    itemNumber += 1;
+                    const itemTotal = calculateItemPrice(item);
+                    const detailRow = document.createElement('div');
+                    detailRow.className = 'flex justify-between items-center text-gray-700 text-base border-b border-dashed border-gray-200 last:border-b-0 py-2 px-3';
+                    const modifiersText = getModifiersAndRemarkText(item);
+                    const selectedModifiers = getSelectedModifierLabels(item);
+
+                    detailRow.innerHTML = `
+                        <div class="flex-1 min-w-0 pr-2">
+                            <span class="font-semibold">${itemNumber}. ${item.name}${item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`}</span>
+                            <span class="font-bold text-orange-600 block">NT$ ${itemTotal}</span>
+                        </div>
+                        <button onclick="removeItem(${originalIndex})"
+                                class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-full transition duration-150 flex-shrink-0 ml-2 shadow-md"
+                                title="移除此項目">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    `;
+                    const detailText = detailRow.querySelector('.flex-1');
+                    if (selectedModifiers.length) {
+                        const customization = document.createElement('div');
+                        customization.className = 'mt-2 inline-flex max-w-full items-start gap-2 rounded-xl px-3 py-1.5 text-sm font-extrabold';
+                        customization.style.cssText = 'background:#fff7bd;border:3px solid #e58a00;color:#8f260d;line-height:1.45;';
+                        customization.innerHTML = '<span aria-hidden="true">⚙️</span>'; 
+                        const customizationText = document.createElement('span');
+                        customizationText.textContent = `【客製化】${selectedModifiers.join('、')}`;
+                        customization.appendChild(customizationText);
+                        detailText.appendChild(customization);
+                    }
+                    if (item.itemRemark) {
+                        const remark = document.createElement('div');
+                        remark.className = 'mt-2 inline-flex max-w-full items-start gap-2 rounded-xl px-3 py-1.5 text-sm font-extrabold';
+                        remark.style.cssText = 'background:#ffe2df;border:3px solid #fff;color:#9f1d1d;line-height:1.45;';
+                        remark.innerHTML = '<span aria-hidden="true">⚠️</span>'; 
+                        const remarkText = document.createElement('span');
+                        remarkText.textContent = `【備註】${item.itemRemark}`;
+                        remark.appendChild(remarkText);
+                        detailText.appendChild(remark);
+                    }
+                    if (modifiersText) {
+                        const unitPrice = document.createElement('div');
+                        unitPrice.className = 'mt-1 text-xs text-gray-500';
+                        unitPrice.textContent = `（${modifiersText}）`;
+                        detailText.appendChild(unitPrice);
+                    }
+                    categorySection.appendChild(detailRow);
+                });
+
+                const subtotalRow = document.createElement('div');
+                subtotalRow.className = 'bg-orange-50 px-3 py-2 text-right font-extrabold text-orange-900 border-t-2 border-orange-200';
+                subtotalRow.textContent = `${group.category}小計（${group.portionCount} 份）：NT$ ${group.subtotal}`;
+                categorySection.appendChild(subtotalRow);
+                content.appendChild(categorySection);
             });
 
             document.getElementById('modal-total-amount').textContent = totalAmount;
@@ -1067,66 +1131,77 @@
             }
         }
 
-        /** 產生訂單文字，複製，並嘗試跳轉到 LINE 分享介面 */
+        /** 產生清楚分區的 LINE 訂單，分類與總額沿用同一套計價函數。 */
         async function sendOrderViaLine() {
-            if (!validateAllFields()) {
-                 return;
-            }
-            
+            if (!validateAllFields()) return;
+
             const totalAmount = calculateTotal();
+            const summary = getOrderSummary();
+            const createdAt = getOrderCreatedAt();
+            const separator = '━━━━━━━━━━━━━━━━';
+            let orderText = `🏠 家的味道｜數位訂單\n`;
+            orderText += `訂單時間：${createdAt}\n`;
+            orderText += `${separator}\n`;
+            orderText += `📌 訂單摘要\n`;
+            orderText += `用餐模式：${orderMode}\n`;
+            orderText += `餐點項目：${summary.lineCount} 項\n`;
+            orderText += `訂單總金額：NT$ ${totalAmount}\n`;
+            orderText += `${separator}\n`;
 
-            let orderText = `*-- 家的味道 數位訂單 --*\n`;
-            orderText += `【用餐模式】：${orderMode}\n`;
-            
-            if (orderMode === '外帶' || orderMode === '外送') {
-                orderText += `【${orderMode === '外送' ? '送達時間' : '取餐時間'}】：${deliveryPickupTime}\n`; 
+            if (orderMode === '外帶') {
+                orderText += `🛍️ 取餐時間：${deliveryPickupTime}\n`;
+            } else if (orderMode === '外送') {
+                orderText += `🛵 送達時間：${deliveryPickupTime}\n`;
+                orderText += `訂購人：${customerName}\n`;
+                orderText += `聯絡電話：${customerPhone}\n`;
+                orderText += `外送地址：${deliveryAddress}\n`;
             }
+            if (orderRemarks) orderText += `整體備註：${orderRemarks}\n`;
 
-            if (orderMode === '外送') {
-                orderText += `【訂購人】：${customerName}\\n`;
-                orderText += `【聯絡電話】：${customerPhone}\\n`;
-                orderText += `【外送地址】：${deliveryAddress}\\n`;
-            }
-            if (orderRemarks) {
-                orderText += `【整體備註】：${orderRemarks}\n`;
-            }
-            orderText += `\n*-- 餐點明細 (${orderList.length} 項) --*\n`;
+            orderText += `\n🍽️ 餐點明細（依菜單分類）\n`;
+            orderText += `${separator}\n`;
 
-            // LINE 訂單內容也依照網站菜單順序排列
-            getMenuOrderedEntries().forEach(({ item }, index) => {
-                const itemTotal = calculateItemPrice(item);
-                const modifiersText = getModifiersAndRemarkText(item);
-                // 顯示項目名稱、客製化選項/備註、總價
-                const quantityLabel = item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`;
-                orderText += `${index + 1}. ${item.name}${quantityLabel} ${modifiersText} (NT$ ${itemTotal})\n`; 
+            getGroupedOrderEntries().forEach(group => {
+                orderText += `\n【${group.category}】（共 ${group.portionCount} 份）\n`;
+                group.entries.forEach(({ item }) => {
+                    const itemTotal = calculateItemPrice(item);
+                    const quantityLabel = item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`;
+                    const selectedModifiers = Object.keys(item.modifiers || {})
+                        .filter(key => item.modifiers[key] && (item.applicableModifiers || []).includes(key))
+                        .map(key => {
+                            const mod = MODIFIER_MAP.get(key);
+                            return mod ? `${mod.label}${mod.price > 0 ? `（+${mod.price}元）` : ''}` : key;
+                        });
+                    orderText += `• ${item.name}${quantityLabel}｜NT$ ${itemTotal}\n`;
+                    if (selectedModifiers.length) orderText += `  ⚙️【客製化】${selectedModifiers.join('、')}\n`;
+                    if (item.itemRemark) orderText += `  ⚠️【備註】${item.itemRemark}\n`;
+                });
+                orderText += `【${group.category}小計：${group.portionCount} 份｜NT$ ${group.subtotal}】\n`;
+                orderText += `${separator}\n`;
             });
 
-            orderText += `\n*-- 總計金額 --*\n`;
-            orderText += `總金額: NT$ ${totalAmount}\n`;
-            orderText += `\n請將此訊息傳給店家。`; 
+            orderText += `\n💰 訂單總計\n`;
+            orderText += `總項目：${summary.lineCount} 項\n`;
+            orderText += `總金額：NT$ ${totalAmount}\n`;
+            orderText += `\n請店家協助確認餐點、客製化備註及金額，謝謝！`;
 
-            // 3. 自動複製到剪貼簿
             const isCopied = await copyToClipboard(orderText);
-
-            // 4. 嘗試透過深層連結開啟 LINE 分享介面
             const encodedText = encodeURIComponent(orderText);
             const lineShareUrl = `https://line.me/R/share?text=${encodedText}`;
             const win = window.open(lineShareUrl, '_blank');
-            
-            // 5. 根據結果給予明確的訊息
+
             if (isCopied) {
                 if (win && !win.closed) {
                     showTemporaryMessage('✅ 訂單已複製，並嘗試開啟 LINE 分享介面！', true);
                 } else {
-                    showTemporaryMessage('✅ 訂單已複製到剪貼簿！請手動切換到 LINE 貼上並傳送給店家。', true);
+                    showTemporaryMessage('✅ 訂單已複製到剪貼簿！請切換到 LINE 貼上並傳送給店家。', true);
                 }
             } else {
-                 showTemporaryMessage('❌ 自動複製失敗！請在明細視窗中長按文字手動複製，然後切換到 LINE 傳送。');
+                showTemporaryMessage('❌ 自動複製失敗！請在明細視窗中長按文字手動複製。');
             }
-
             closeOrderModal('order-modal');
         }
-        
+
         /** 渲染菜單主體，並顯示目前已點數量 */
         function renderMenu() {
             const listElement = document.getElementById('menu-items-list');
