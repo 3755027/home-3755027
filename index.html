@@ -1141,7 +1141,7 @@
                     const itemTotal = calculateItemPrice(item);
                     const modifiersText = getModifiersAndRemarkText(item);
                     const quantityLabel = item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`;
-                    orderText += `✦ ${item.name}${quantityLabel} ${modifiersText} (NT$ ${itemTotal})\n`;
+                    orderText += `☞ ${item.name}${quantityLabel} ${modifiersText} (NT$ ${itemTotal})\n`;
                 });
                 orderText += `【${group.category}小計：NT$ ${group.subtotal}】\n`;
                 orderText += `--------------------------------\n`;
