@@ -368,10 +368,10 @@
                 categoryKey: 'stew_category', 
                 items: [
                     // 羹類項目加入 side_dishes_modifiers
-                    { name: '肉羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '飯羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '油麵羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '意麵羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '肉羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', 'add_pepper', ...side_dishes_modifiers] },
+                    { name: '飯羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', 'add_pepper', ...side_dishes_modifiers] },
+                    { name: '油麵羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', 'add_pepper', ...side_dishes_modifiers] },
+                    { name: '意麵羹', price: 55, applicableModifiers: ['super_size_stew', 'egg', 'spice', 'add_pepper', ...side_dishes_modifiers] },
                 ]
             },
             { 
@@ -388,13 +388,13 @@
                 categoryKey: 'bento_category', 
                 items: [
                     // 便當類項目加入 side_dishes_modifiers
-                    { name: '每日菜飯', price: 70, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '鯖魚飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '炸排骨飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '控肉便當', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '每日特餐', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '炸雞腿飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
-                    { name: '香雞排飯', price: 95, applicableModifiers: ['half_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '每日菜飯', price: 70, applicableModifiers: ['half_rice_bento', 'no_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '鯖魚飯', price: 95, applicableModifiers: ['half_rice_bento', 'no_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '炸排骨飯', price: 95, applicableModifiers: ['half_rice_bento', 'no_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '控肉便當', price: 95, applicableModifiers: ['half_rice_bento', 'no_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '每日特餐', price: 95, applicableModifiers: ['half_rice_bento', 'no_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '炸雞腿飯', price: 95, applicableModifiers: ['half_rice_bento', 'no_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
+                    { name: '香雞排飯', price: 95, applicableModifiers: ['half_rice_bento', 'no_rice_bento', 'egg', 'spice', ...side_dishes_modifiers] },
                 ]
             },
             { 
@@ -402,14 +402,14 @@
                 categoryKey: 'soup_category', 
                 items: [
                     // 湯類: 維持不變
-                    { name: '蛋花湯', price: 30, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
-                    { name: '貢丸湯', price: 35, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
-                    { name: '魚丸湯', price: 35, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
-                    { name: '蛤蜊湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
-                    { name: '魚皮湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
-                    { name: '肝連湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
-                    { name: '嘴邊肉湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
-                    { name: '魚肚湯', price: 65, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine'] },
+                    { name: '蛋花湯', price: 30, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
+                    { name: '貢丸湯', price: 35, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
+                    { name: '魚丸湯', price: 35, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
+                    { name: '蛤蜊湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
+                    { name: '魚皮湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
+                    { name: '肝連湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
+                    { name: '嘴邊肉湯', price: 40, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
+                    { name: '魚肚湯', price: 65, applicableModifiers: ['no_scallions', 'no_ginger', 'no_wine', 'add_pepper'] },
                 ]
             },
             { 
@@ -441,7 +441,6 @@
         // 品項客製化選項列表 (費用定義)
         const MODIFIER_OPTIONS = [
             { key: 'spice', label: '加辣', price: 0 },
-            { key: 'pepper', label: '加胡椒粉', price: 0 },
             { key: 'egg', label: '加蛋', price: 10 }, 
             { key: 'noodles', label: '加麵', price: 10 }, 
             { key: 'no_veg', label: '不要菜', price: 0 },
@@ -449,11 +448,12 @@
             { key: 'no_scallions', label: '不蔥', price: 0 },
             { key: 'no_ginger', label: '不薑', price: 0 },
             { key: 'no_wine', label: '不米酒', price: 0 },
+            { key: 'add_pepper', label: '加胡椒粉', price: 0 },
             { key: 'super_size_stew', label: '加大', price: 10 }, 
             { key: 'soup_size_up', label: '加大', price: 10 }, 
             { key: 'super_size_stirfry', label: '加大', price: 10 }, 
             { key: 'half_rice_bento', label: '半飯', price: 0 },
-            { key: 'half_rice_bento', label: '不飯', price: 0 },
+            { key: 'no_rice_bento', label: '不要飯', price: 0 },
             // 新增的小菜加點選項
             { key: 'add_meatball', label: '貢丸', price: 10 },
             { key: 'add_oily_tofu', label: '油豆腐', price: 10 },
@@ -1141,7 +1141,7 @@
                     const itemTotal = calculateItemPrice(item);
                     const modifiersText = getModifiersAndRemarkText(item);
                     const quantityLabel = item.isCustomQty ? '' : ` × ${item.quantity || 1} 份`;
-                    orderText += `${item.name}${quantityLabel} ${modifiersText} (NT$ ${itemTotal})\n`;
+                    orderText += `✦ ${item.name}${quantityLabel} ${modifiersText} (NT$ ${itemTotal})\n`;
                 });
                 orderText += `【${group.category}小計：NT$ ${group.subtotal}】\n`;
                 orderText += `--------------------------------\n`;
